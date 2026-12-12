@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>St. Himark 震后供电受损分析</title><link rel="stylesheet" href="style.css"><script defer src="data/dashboard-data.js"></script><script defer src="model.js"></script><script defer src="app.js"></script></head>
+<body>
+<header class="masthead">
+  <div><div class="eyebrow">VAST CHALLENGE 2019 / MINI-CHALLENGE 1</div><h1>St. Himark 震后供电受损分析</h1><p id="dataset">正在载入居民上报数据…</p></div>
+  <span class="badge"><b></b> 真实数据 · 本地分析</span>
+</header>
+<nav aria-label="分析页面"><button data-tab="overview" aria-pressed="true">总览</button><button data-tab="compare" aria-pressed="false">区块对比</button><button data-tab="method" aria-pressed="false">方法 &amp; 说明</button></nav>
+<main>
+<section id="analysis">
+  <section class="panel timeline"><div class="heading"><h2>① 供电上报时间轴</h2><span>单击选一格 · 拖拽选区间 · 双击两次设起止</span><div class="grow"></div><span class="timelegend"><i></i> 少 → 多 <b></b> 零报告</span></div>
+  <div class="timeline-scroll"><div class="heat"><canvas id="heat" width="1640" height="238" aria-label="按街区和时间显示报告条数的热矩阵"></canvas><div id="brush" aria-describedby="selection-status"><button class="time-grip" data-edge="0" aria-label="调整起点">起</button><button class="time-grip" data-edge="1" aria-label="调整终点">止</button></div></div></div>
+  <div class="strip range"><strong id="range"></strong><span id="selection-status" role="status"></span><div class="grow"></div><button id="cancel-selection" hidden>取消选起点</button></div><p class="timeline-note">细框＝选区内 ≥45 分钟连续零报告</p></section>
+  <div class="workspace">
+    <section class="panel map-panel"><div class="heading"><h2>② 街区地图</h2><span>红色越深，供电受损评分越高</span></div><svg id="map" viewBox="0 0 660 480" aria-label="St. Himark 街区地图"></svg>
+    <div class="map-legend"><div><span>供电均值 · 缺失为灰</span><div class="redscale"></div><div class="ends"><span>0</span><span>10</span></div></div><div><span>环面积＝累计失联</span><div class="rings"><span><i style="--d:16px"></i>6h</span><span><i style="--d:24.4px"></i>14h</span><span><i style="--d:30.6px"></i>22h</span></div></div></div>
+    <p id="map-note" class="strip map-note" aria-live="polite"></p></section>
+    <div class="right" id="overview">
+      <section class="panel ranking"><div class="heading"><h2>③ 街区排行</h2><span>点击表头排序</span><div class="grow"></div><div class="seg" aria-label="统计口径"><button id="raw" aria-pressed="true">纯报告</button><button id="adjust" aria-pressed="false">按人口折算</button></div></div>
+      <div class="rank-scroll"><table id="rank-table"><thead><tr><th scope="col">#</th><th scope="col"><button data-sort="name">街区</button></th><th scope="col"><button data-sort="mean">均值</button></th><th scope="col"><button data-sort="n" id="count-label">条数</button></th><th scope="col"><button data-sort="conf">置信度</button></th><th scope="col"><button data-sort="lost">失联</button></th><th scope="col"><label class="filter">判定 <svg width="11" height="11" viewBox="0 0 12 12" aria-hidden="true"><path d="M0 1H12L7 6V11L5 10V6Z"/></svg><select id="filter" aria-label="按判定筛选"><option value="">全部</option><option>可用</option><option>存疑</option><option>低可信</option><option>样本不足</option></select></label></th><th scope="col">报告量流图</th></tr></thead><tbody id="rows"></tbody></table></div>
+      <div class="rank-foot"><span class="confidence-legend"><i></i> 分布一致性 <i></i> 时间新鲜度 <i></i> 样本量</span><span id="row-count"></span></div></section>
+      <section class="panel detail"><div class="heading"><h2 id="detail-title">④ 选中街区</h2><span>点击地图或排行切换</span></div><div id="kpis" class="kpis"></div><div id="flow"></div><div class="strip">蓝＝0–4 分，红＝6–10 分，5 分带贴轴 · 厚度＝log(1 + 条数) · 灰块仅标记连续零报告</div></section>
+    </div>
+    <div id="compare" class="right" hidden>
+      <section class="panel compare-a"><div class="heading"><h2>A · 选择对比街区</h2><span>从 19 个街区中任选两个</span></div><div class="compare-controls"><select id="pair-left" aria-label="第一个对比街区"></select><select id="pair-right" aria-label="第二个对比街区"></select><button id="swap-pair" disabled>交换顺序</button></div><p id="pair-status" class="strip" role="status"></p><div id="pair-list" aria-label="对比街区流图"></div></section>
+      <div class="compare-bottom"><section class="panel"><div class="heading"><h2>B · 高分级占比之差</h2><span id="diff-title"></span></div><div id="difference"></div><div class="strip" id="diff-note">任一街区没有有效评分则留白。</div></section><section class="panel"><div class="heading"><h2>C · 指标对照</h2><span id="metrics-title"></span></div><div id="metrics"></div><p class="strip" id="metrics-note">排名始终是按均值降序的名次。</p></section></div>
+    </div>
+  </div>
+</section>
+<section id="method" class="panel method" hidden><div class="eyebrow">DATA &amp; ENCODING</div><h2>方法与说明</h2><h3>数据与时间</h3><p>采用 VAST 2019 MC1 的官方居民上报。时间是服务器收到报告的时间，按 5 分钟批次记录，不等于事件发生时间。延迟上报可能集中涌入。仅有效的 0–10 供电评分进入评分统计；累计报告数仍包含缺失供电评分的记录。</p><p>默认窗包含 04/08 08:35 至 04/09 12:00 的批次。手动单击选一格；拖拽、拖动蓝色手柄或先后双击两处可改选区间，以 30 分钟格为单位。选中的末批次纳入统计。04/11 00:00 另有最后一个边界批次。</p><h3>失联、置信度与人口代理</h3><p>把选区内连续 ≥45 分钟的零报告段记为“失联”候选，累加其时长；这不能证明物理断电。置信度＝45% 分布一致性 + 35% 时间新鲜度 + 20% 样本量。样本量按 log₁₀(max(1, N)) / log₁₀(1500) 计算并封顶。原始条数不足 400 或无有效评分为“样本不足”；其余按置信度 ≥0.8 / ≥0.6 / &lt;0.6 判为可用 / 存疑 / 低可信。缺失置信度用 — 表示。</p><p>人口口径用 04/06 00:00 至 04/08 08:00 的每小时报告数作为代理，不是真实人口。条数列改显示选区每小时上报率 / 本区预震率（×）；样本量分项用原始条数 × 全市街区平均预震率 / 本区预震率。原始条数、严重度、失联与排名不因口径切换而改变。</p><h3>流图与差值</h3><p>流图每 15 分钟一格，颜色区分 0–10 分，厚度为各评分计数的对数。对比的差值为各区 ≥8 分占有效评分的比例之差，使用居中的 5 格滑动平均；缺失配对的格不补齐。均值是居民报告的描述性指标，不是实时供电监测或预测。</p></section>
+</main>
+<footer><strong>缺失 ≠ 0</strong><strong>估计 ≠ 预测</strong><strong>延迟 ≠ 发生</strong><span>数据来源：VAST Challenge 2019 MC1 · St. Himark</span></footer>
+<div id="tip" role="tooltip" hidden></div><noscript>请在浏览器中启用 JavaScript 后重新打开此页。</noscript>
+</body></html>
