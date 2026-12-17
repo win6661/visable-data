@@ -24,5 +24,7 @@ with (ROOT / 'data/mc1-reports-data.csv').open(encoding='utf-8-sig', newline='')
             bucket[1 + int(score)] += 1
         total += 1
 payload = dict(series=series, total=total, topology=json.loads((ROOT / 'data/StHimark.json').read_text(encoding='utf-8')))
-(ROOT / 'data/dashboard-data.js').write_text('window.MC1_DATA = ' + json.dumps(payload, separators=(',', ':')) + ';\n', encoding='utf-8')
-print(f'{total:,} reports; {len(series)} neighborhoods × {BUCKETS} buckets')
+out = ROOT / 'public/data/dashboard-data.js'
+out.parent.mkdir(parents=True, exist_ok=True)
+out.write_text('window.MC1_DATA = ' + json.dumps(payload, separators=(',', ':')) + ';\n', encoding='utf-8')
+print(f'{total:,} reports; {len(series)} neighborhoods × {BUCKETS} buckets -> {out.relative_to(ROOT)}')

@@ -1,35 +1,15 @@
 <!doctype html>
 <html lang="zh-CN">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>St. Himark 震后供电受损分析</title><link rel="stylesheet" href="style.css"><script defer src="data/dashboard-data.js"></script><script defer src="priority.js"></script><script defer src="model.js"></script><script defer src="app.js"></script></head>
-<body>
-<header class="masthead">
-  <div><div class="eyebrow">VAST CHALLENGE 2019 / MINI-CHALLENGE 1</div><h1>St. Himark 震后供电受损分析</h1><p id="dataset">正在载入居民上报数据…</p></div>
-  <span class="badge"><b></b> 真实数据 · 本地分析</span>
-</header>
-<nav aria-label="分析页面"><button data-tab="overview" aria-pressed="true">总览</button><button data-tab="compare" aria-pressed="false">区块对比</button><button data-tab="method" aria-pressed="false">方法 &amp; 说明</button></nav>
-<main>
-<section id="analysis">
-  <section class="panel timeline"><div class="heading"><h2>① 供电上报时间轴</h2><span>拖动「起 / 止」调整选区 · 点击图中元素查看详情</span></div>
-  <div class="timeline-scroll"><div class="heat"><canvas id="heat" width="1640" height="238" aria-label="按街区和时间显示报告条数的热矩阵"></canvas><div id="brush" aria-describedby="selection-status"><button class="time-grip" data-edge="0" aria-label="调整起点">起</button><button class="time-grip" data-edge="1" aria-label="调整终点">止</button></div></div></div>
-  <div class="strip range"><strong id="range"></strong><span id="selection-status" role="status"></span></div><div class="timeline-legend" aria-label="供电上报时间轴图例"><span><i class="legend-density"></i> 报告量：少 → 多</span><span><i class="legend-missing"></i> 普通缺报</span><span><i class="gap-key"></i> 异常断报</span><span><i class="batch-key"></i> 疑似集中补报</span><span><i class="legend-earthquake"></i> 地震时刻</span><span><i class="legend-range"></i> 时间选区</span><span><i class="legend-row"></i> 选中街区</span><span><i class="legend-focus-point"></i> 定位批次</span></div><details><summary>精确选取（5 分钟格）</summary><form id="exact-range"><label>起点 <input id="exact-start" type="datetime-local" step="300" required></label><label>结束边界（不含） <input id="exact-end" type="datetime-local" step="300" required></label><button>应用</button></form></details></section>
-  <div class="workspace">
-    <section class="panel map-panel"><div class="heading"><h2>② 街区地图</h2><label class="mode-control">图层 <select id="map-layer"><option value="damage">高分报告占比</option><option value="reliability">数据可靠性</option><option value="check">核查优先级</option></select></label></div><svg id="map" viewBox="0 0 660 480" aria-label="St. Himark 街区地图"></svg>
-    <p id="layer-note" class="timeline-note"></p><div class="map-legend" id="damage-legend"><div><span>评分 ≥8 占比 · 缺失为灰</span><div class="redscale"></div><div class="ends"><span>0%</span><span>100%</span></div></div><div><span>灰环＝累计异常断报 · 橙菱形＝疑似补报</span><div class="rings"><span><i style="--d:16px"></i>6h</span><span><i style="--d:24.4px"></i>14h</span><span><i style="--d:30.6px"></i>22h</span></div></div></div>
-    <p id="map-note" class="strip map-note" aria-live="polite"></p></section>
-    <div class="right" id="overview">
-      <section class="panel ranking"><div class="heading"><h2>③ 街区排行</h2><div class="seg" aria-label="清单视图"><button id="rank-signals" aria-pressed="true">受损信号</button><button id="rank-check" aria-pressed="false">需要核实</button></div><div class="grow"></div><div class="seg" aria-label="统计口径"><button id="raw" aria-pressed="true">纯报告</button><button id="adjust" aria-pressed="false">按人口折算</button></div></div>
-      <label id="review-control" class="review-control" hidden>选择核查街区 <select id="review-district" aria-controls="review-list"></select></label><div id="review-list" class="rank-scroll" hidden></div><div id="rank-scroll" class="rank-scroll"><table id="rank-table"><thead><tr><th scope="col">#</th><th scope="col"><button data-sort="name">街区</button></th><th scope="col"><button data-sort="high">高分 / 有效</button></th><th scope="col"><button data-sort="n" id="count-label">条数</button></th><th scope="col"><button data-sort="conf">可靠性</button></th><th scope="col"><button data-sort="lost">异常断报</button></th><th scope="col"><label class="filter">判定 <svg width="11" height="11" viewBox="0 0 12 12" aria-hidden="true"><path d="M0 1H12L7 6V11L5 10V6Z"/></svg><select id="filter" aria-label="按判定筛选"><option value="">全部</option><option>高可靠</option><option>中等可靠</option><option>低可靠</option><option>状态未知</option></select></label></th><th scope="col">报告量流图</th></tr></thead><tbody id="rows"></tbody></table></div>
-      <div class="rank-foot"><span>悬停可靠性分数可查看四个分项</span><span id="row-count"></span></div></section>
-      <section class="panel detail"><div class="heading"><h2 id="detail-title">④ 选中街区</h2><span>点击地图或排行切换</span></div><div id="kpis" class="kpis"></div><div id="flow"></div><p class="strip">蓝＝0–4 分，红＝6–10 分，5 分带贴轴 · 厚度＝log(1 + 条数) · 灰带＝异常断报</p><p id="signal-status" class="timeline-note" aria-live="polite"></p></section>
-    </div>
-    <div id="compare" class="right" hidden>
-      <section class="panel compare-a"><div class="heading"><h2>A · 对比清单</h2><span>可添加多个街区 · B、C 比较前两项</span></div><div class="compare-controls"><select id="pair-add-select" aria-label="选择要加入对比的街区"></select><button id="pair-add" disabled>添加街区</button><button id="swap-pair" disabled>交换前两项</button></div><p id="pair-status" class="strip" role="status"></p><div class="pair-columns" aria-hidden="true"><span>顺序</span><span>街区</span><span>供电评分流图</span><span>中位数 / 条数 / 断报</span></div><div id="pair-list" aria-label="对比街区流图"></div></section>
-      <div class="compare-bottom"><section class="panel"><div class="heading"><h2>B · 高分级占比之差</h2><span id="diff-title"></span></div><div class="diff-controls"><label class="mode-control">时间粒度 <select id="diff-granularity"><option value="15">15 分钟</option><option value="30" selected>30 分钟</option><option value="60">1 小时</option></select></label><label class="mode-control">差值模式 <select id="smooth-diff"><option value="1">原始差值</option><option value="5">向后看 5 格平滑</option></select></label></div><div id="difference"></div><p class="diff-legend"><i aria-hidden="true"></i> 白色空心圈：样本少（至少一侧不足 5 条有效评分）</p><p id="diff-sample" class="timeline-note" aria-live="polite" hidden></p></section><section class="panel"><div class="heading"><h2>C · 指标对照</h2><span id="metrics-title"></span></div><p id="coverage" class="timeline-note" aria-live="polite"></p><label class="mode-control">统计口径 <select id="metrics-mode"><option value="all">各自全时段</option><option value="sync">共同观测时段</option></select></label><div id="metrics"></div></section></div>
-    </div>
-  </div>
-</section>
-<section id="method" class="panel method" hidden><div class="eyebrow">DATA &amp; ENCODING</div><h2>方法与说明</h2><h3>数据与时间</h3><p>采用 VAST 2019 MC1 的官方居民上报。时间是服务器收到报告的时间，按 5 分钟批次记录，不等于事件发生时间。延迟上报可能集中涌入。仅有效的 0–10 供电评分进入评分统计；累计报告数仍包含缺失供电评分的记录。</p><p>默认窗包含 04/08 08:35 至 04/09 12:00 的批次。拖动蓝色「起 / 止」手柄可按 30 分钟格调整选区，也可用精确选取；点击图中标记只查看信息。选中的末批次纳入统计。04/11 00:00 另有最后一个边界批次。</p><h3>断报与人口代理</h3><p>以 04/06 00:00 至主震前 04/08 08:00（不含）作为基线参考，且不读取选区截止后的报告。各街区取相邻非空批次间隔 P95（最近秩法）；不足 20 个间隔时临时用 45 分钟。从最后上报之后第一格数空格，达到阈值视作异常断报，累计值只计和选区重叠的部分。首次上报前的连续无报告时长未知；断报不能证明物理断电。</p><p>人口口径用 04/06 00:00 至 04/08 08:00 的每小时报告数作为代理，不是真实人口。条数列改显示选区每小时上报率 / 本区预震率（×）；不会改变原始条数、Wilson 区间、严重度、断报或优先级。</p><h3>疑似集中补报</h3><p>异常断报后的首批达到 max(30, 3 × 基线非空批次 P99) 即标记；非空批次不足 20 时用 30 条。P99 参考日常大批次，倍率和下限用于减少小幅波动误判，非官方阈值。批次后的三个 5 分钟格到达后，如果至少两格有报告且均低于批次阈值，则补充标注量级回落。排除仅用于敏感性分析，不改接收时间和主图。</p><h3>流图与差值</h3><p>按同一时钟聚合 15 分钟格，边界格只计选区内批次。流图厚度为分级计数的对数；A 图固定按 30 分钟聚合，清单内的街区使用统一尺度；B 图的粒度切换不改变 A 图。B 图默认以 30 分钟聚合，可切换 15 分钟或 1 小时。先分别汇总每格的高分（≥8）数和有效评分数，再相减；任一侧缺评分则留空。至少一侧不足 5 条时以空心点提示样本少。向后看平滑只使用最近连续 5 格，遇缺口清空。C 表的共同观测统计跟随 B 图时间粒度，对共同格等权平均；各自全时段统计不变。均值不是实时供电监测或预测。</p><div id="decision-method"></div></section>
-</main>
-<footer><strong>缺失 ≠ 0</strong><strong>估计 ≠ 预测</strong><strong>延迟 ≠ 发生</strong><span>数据来源：VAST Challenge 2019 MC1 · St. Himark</span></footer>
-<div id="tip" role="tooltip" hidden></div><noscript>请在浏览器中启用 JavaScript 后重新打开此页。</noscript>
-</body></html>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light" />
+    <title>St. Himark 震后供电受损分析</title>
+    <script src="./data/dashboard-data.js"></script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <noscript>请在浏览器中启用 JavaScript 后重新打开此页。</noscript>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>
